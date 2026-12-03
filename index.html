@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ניהול משימות | בה"ם גדוד 450</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="mobile-shell">
+
+        <!-- סרגל עליון -->
+        <header class="top-bar">
+            <div class="logos-right">
+                <button id="themeToggleBtn" type="button" class="icon-btn" title="החלף מצב תצוגה" aria-label="החלף מצב תצוגה">
+                    <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
+                <button id="logoutBtn" type="button" class="icon-btn hidden" title="התנתקות" aria-label="התנתקות">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="logos-left">
+                <img id="headerLogoLeft" src="assets/logo-left.png" alt='לוגו פל"א'>
+            </div>
+        </header>
+
+        <!-- מסך 1: פתיחה והתחברות -->
+        <section id="loginScreen" class="screen active">
+            <div class="emblem-container">
+                <img id="mainEmblemImg" src="assets/main-emblem.png" alt="סמל גדוד">
+            </div>
+
+            <div class="login-card">
+                <p class="login-prompt">הכנס שם משתמש וסיסמא</p>
+                <form id="loginForm" class="login-form">
+                    <div class="input-pill">
+                        <input type="text" id="usernameInput" placeholder="הקלד/י שם משתמש" autocomplete="username" required>
+                    </div>
+                    <div class="input-pill">
+                        <input type="password" id="passwordInput" placeholder="הקלד/י סיסמא" autocomplete="current-password" required>
+                    </div>
+                    <p id="loginError" class="error-msg hidden">שם משתמש או סיסמה שגויים</p>
+                    <button type="submit" class="btn-primary-dark">התחברות</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- מסך 2: לוח המשימות הראשי -->
+        <section id="dashboardScreen" class="screen hidden">
+
+            <!-- ברכה אישית ותמונת פרופיל -->
+            <div class="user-greeting-bar">
+                <div class="user-profile-trigger" id="avatarUploadTrigger" title="לחצי להחלפת תמונת פרופיל">
+                    <img id="userAvatarImg" src="" alt="פרופיל" class="avatar-img hidden">
+                    <span id="userAvatarInitial" class="avatar-initial">ג</span>
+                    <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
+                </div>
+                <div class="greeting-text">
+                    <h2 id="greetingTitle">בוקר טוב, גיאלי</h2>
+                    <span class="sync-indicator" id="syncStatus">יאללה, להתחיל לעבור על משימות!</span>
+                </div>
+            </div>
+
+            <!-- לשוניות ניווט -->
+            <nav class="tabs-nav">
+                <button class="tab-btn active" data-tab="mine">המשימות שלי</button>
+                <button class="tab-btn" data-tab="active">משימות שוטפות</button>
+                <button class="tab-btn" data-tab="archive">ארכיון משימות</button>
+            </nav>
+
+            <!-- מיון חכם -->
+            <div class="sort-bar">
+                <label for="sortSelect" class="sort-label">מיון:</label>
+                <select id="sortSelect" class="sort-select">
+                    <option value="deadline" selected>תג"ב קרוב</option>
+                    <option value="newest">נוצרו לאחרונה</option>
+                    <option value="assignee">לפי אחראי/ת (א-ת)</option>
+                </select>
+            </div>
+
+            <!-- רשימת כרטיסיות המשימות -->
+            <div id="tasksContainer" class="tasks-feed"></div>
+
+            <!-- כפתור הוספה צף (+) -->
+            <button id="openModalBtn" type="button" class="fab-add" aria-label="הוספת משימה חדשה">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+            </button>
+        </section>
+
+        <!-- מודאל הוספה / עריכת משימה -->
+        <div id="taskModalOverlay" class="modal-overlay hidden">
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h3 id="modalTitle">הוספת משימה חדשה</h3>
+                    <button type="button" id="closeModalBtn" class="close-modal-btn">✕</button>
+                </div>
+
+                <form id="newTaskForm" class="modal-form">
+                    <div class="taupe-field">
+                        <span class="field-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </span>
+                        <input type="text" id="taskDescInput" placeholder="תיאור משימה" required>
+                    </div>
+
+                    <div class="taupe-field">
+                        <span class="field-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                        </span>
+                        <input type="text" id="taskDeadlineInput" placeholder='תג"ב ביצוע (תאריך ושעה)' onfocus="(this.type='datetime-local')" onblur="if(!this.value)this.type='text'" required>
+                    </div>
+
+                    <div class="taupe-field">
+                        <span class="field-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="12" cy="7" r="4"></circle>
+                            </svg>
+                        </span>
+                        <select id="taskAssigneeSelect" required></select>
+                    </div>
+
+                    <div class="taupe-field textarea-field">
+                        <textarea id="taskNotesInput" rows="3" placeholder="הערות ודגשים נוספים..."></textarea>
+                    </div>
+
+                    <button type="submit" id="submitTaskBtn" class="btn-primary-dark submit-task-btn">העלאת אירוע</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- פופ-אפ אישור לפני מחיקת משימה -->
+        <div id="deleteConfirmOverlay" class="modal-overlay hidden">
+            <div class="modal-card confirm-card">
+                <h3 class="confirm-title">האם אתה בטוח?</h3>
+                <p class="confirm-subtitle">המשימה תימחק לצמיתות ולא ניתן יהיה לשחזר אותה:</p>
+                <p id="deleteTargetName" class="confirm-task-preview"></p>
+                <div class="confirm-actions">
+                    <button type="button" id="cancelDeleteBtn" class="confirm-btn cancel">ביטול</button>
+                    <button type="button" id="confirmDeleteBtn" class="confirm-btn danger">כן, למחוק</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- פופ-אפ אישור הוספה / עדכון -->
+        <div id="successToast" class="success-toast hidden" role="status" aria-live="polite">
+            <span class="toast-check">✓</span>
+            <span id="successToastText">המשימה נוספה בהצלחה</span>
+        </div>
+
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

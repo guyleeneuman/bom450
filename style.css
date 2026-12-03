@@ -1,0 +1,679 @@
+:root {
+    /* Light Mode - פלטת פיגמה המקורית */
+    --backdrop-bg: #EAE6DF;
+    --bg-cream: #FAF8F3;
+    --surface-white: #fff3f3;
+    --taupe-card: #80716C;
+    --taupe-field: #937672;
+    --taupe-container: #9B7F7B;
+    --espresso-dark: #4A2525;
+    --espresso-hover: #361919;
+    --text-ink: #1C1917;
+    --text-muted: #78716C;
+    --border-subtle: #E7E5E4;
+    --pill-bg: #FAF8F3;
+    --pill-text: #1C1917;
+    --deadline-bg: rgba(250, 248, 243, 0.16);
+    --deadline-text: #FAF8F3;
+    --overdue-accent: #C92A2A;
+    --overdue-bg: #FEF2F2;
+    --overdue-border: #EF4444;
+    --shadow-shell: rgba(28, 25, 23, 0.08);
+}
+
+/* Dark Mode - פלטת אספרסו כהה ונקייה ללא גוונים מלאכותיים */
+body.dark-mode {
+    --backdrop-bg: #6f5707;
+    --bg-cream: #30130b;
+    --surface-white: #cf8077;
+    --taupe-card: #3D322F;
+    --taupe-field: #4A3C38;
+    --taupe-container: #332926;
+    --espresso-dark: #c2574f;
+    --espresso-hover: #cf8077;
+    --text-ink: #F5F2EB;
+    --text-muted: #B5ABA4;
+    --border-subtle: #e0ceca69;
+    --pill-bg: #a17b6f;
+    --pill-text: #F5F2EB;
+    --deadline-bg: rgba(245, 242, 235, 0.12);
+    --deadline-text: #F5F2EB;
+    --overdue-accent: #FF6B6B;
+    --overdue-bg: #2B1616;
+    --overdue-border: #E03131;
+    --shadow-shell: rgba(0, 0, 0, 0.45);
+}
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Heebo', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--backdrop-bg);
+    color: var(--text-ink);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.mobile-shell {
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    background-color: var(--bg-cream);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 40px var(--shadow-shell);
+    overflow-x: hidden;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* סרגל עליון */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px 4px;
+}
+
+.logos-right,
+.logos-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.logos-right img,
+.logos-left img {
+    height: 54px;
+    width: auto;
+    padding: 4px;
+    object-fit: contain;
+    display: block;
+}
+
+.icon-btn {
+    background: transparent;
+    border: 1px solid var(--border-subtle);
+    color: var(--text-ink);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.icon-btn:hover {
+    background-color: rgba(128, 113, 108, 0.14);
+}
+
+.screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 22px 28px;
+}
+
+/* מסך פתיחה והתחברות */
+.emblem-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+    margin-top: -28px;
+}
+
+#mainEmblemImg {
+    width: 55vh;
+    /* max-width: 100%;
+    max-height: 260px; */
+    height: auto;
+    object-fit: contain;
+}
+
+.login-card {
+    background-color: var(--taupe-container);
+    border-radius: 26px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+}
+
+.login-prompt {
+    text-align: center;
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    font-weight: 500;
+    margin-bottom: 16px;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.input-pill input {
+    width: 100%;
+    background-color: var(--pill-bg);
+    border: none;
+    border-radius: 999px;
+    padding: 14px 20px;
+    font-size: 0.95rem;
+    color: var(--pill-text);
+    text-align: right;
+}
+
+.input-pill input:focus {
+    outline: 2px solid var(--espresso-dark);
+}
+
+.btn-primary-dark {
+    width: 100%;
+    background-color: var(--espresso-dark);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 4px;
+}
+
+.btn-primary-dark:hover {
+    background-color: var(--espresso-hover);
+}
+
+.error-msg {
+    color: #FEE2E2;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* דאשבורד */
+.user-greeting-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 10px 0 18px;
+}
+
+.user-profile-trigger {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background-color: var(--espresso-dark);
+    color: #FAF8F3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid var(--taupe-card);
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.greeting-text h2 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-ink);
+    line-height: 1.2;
+}
+
+.sync-indicator {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.tabs-nav {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 14px;
+    padding-bottom: 2px;
+}
+
+.tab-btn {
+    background: transparent;
+    border: none;
+    padding: 8px 4px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+}
+
+.tab-btn.active {
+    color: var(--text-ink);
+    font-weight: 700;
+}
+
+.tab-btn.active::after {
+    content: "";
+    position: absolute;
+    bottom: -3px;
+    right: 0;
+    left: 0;
+    height: 2.5px;
+    background-color: var(--text-ink);
+}
+
+/* סרגל מיון מיושר לימין */
+.sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.sort-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.sort-select {
+    background-color: var(--surface-white);
+    color: var(--text-ink);
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: right;
+    cursor: pointer;
+    outline: none;
+}
+
+/* כרטיסיות משימה */
+.tasks-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-bottom: 84px;
+}
+
+.task-card-outer {
+    background-color: var(--taupe-card);
+    border-radius: 26px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border: 1.5px solid transparent;
+}
+
+.task-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+    gap: 8px;
+}
+
+.assignee-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #FAF8F3;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.assignee-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--pill-bg);
+    color: var(--pill-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.deadline-tag {
+    background-color: var(--deadline-bg);
+    color: var(--deadline-text);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.task-card-inner {
+    background-color: var(--bg-cream);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-card-outer.overdue {
+    border-color: var(--overdue-border);
+    background-color: #6E3B3B;
+}
+
+body.dark-mode .task-card-outer.overdue {
+    background-color: #421C1C;
+}
+
+.task-card-outer.overdue .task-card-inner {
+    background-color: var(--overdue-bg);
+}
+
+.task-card-outer.overdue .deadline-tag {
+    background-color: var(--overdue-accent);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.task-card-outer.overdue .task-title-text {
+    color: var(--overdue-accent);
+}
+
+.task-title-text {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-ink);
+    line-height: 1.4;
+}
+
+.task-notes-text {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.task-creator-indicator {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.task-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+    gap: 8px;
+}
+
+.actions-right-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.action-pill-btn {
+    background-color: var(--espresso-dark);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.action-pill-btn.secondary {
+    background-color: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border-subtle);
+}
+
+.action-pill-btn.delete-danger:hover {
+    color: var(--overdue-accent);
+    border-color: var(--overdue-accent);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* כפתור הוספה צף */
+.fab-add {
+    position: fixed;
+    bottom: 24px;
+    right: max(24px, calc(50% - 196px));
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: var(--espresso-dark);
+    color: #FFFFFF;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(28, 25, 23, 0.25);
+    z-index: 50;
+}
+
+.fab-add:hover {
+    background-color: var(--espresso-hover);
+}
+
+/* מודאלים */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(17, 14, 13, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 390px;
+    background-color: var(--bg-cream);
+    border-radius: 28px;
+    padding: 22px;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.modal-header h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-ink);
+}
+
+.close-modal-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 4px;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.taupe-field {
+    background-color: var(--taupe-field);
+    border-radius: 999px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #FFFFFF;
+}
+
+.taupe-field.textarea-field {
+    border-radius: 22px;
+    align-items: flex-start;
+    padding: 14px 18px;
+}
+
+.field-icon {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.taupe-field input,
+.taupe-field select,
+.taupe-field textarea {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    font-size: 0.95rem;
+    outline: none;
+    resize: none;
+}
+
+.taupe-field select option {
+    background-color: var(--bg-cream);
+    color: var(--text-ink);
+}
+
+.taupe-field input::placeholder,
+.taupe-field textarea::placeholder {
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.submit-task-btn {
+    margin-top: 8px;
+}
+
+/* פופ-אפ אישור מחיקה */
+.confirm-card {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.confirm-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--text-ink);
+}
+
+.confirm-subtitle {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.confirm-task-preview {
+    background-color: var(--surface-white);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-ink);
+}
+
+.confirm-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.confirm-btn {
+    flex: 1;
+    border-radius: 999px;
+    padding: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+}
+
+.confirm-btn.cancel {
+    background-color: var(--surface-white);
+    color: var(--text-ink);
+    border: 1px solid var(--border-subtle);
+}
+
+.confirm-btn.danger {
+    background-color: var(--overdue-accent);
+    color: #FFFFFF;
+}
+
+/* פופ-אפ אישור הוספה / עדכון */
+.success-toast {
+    position: fixed;
+    bottom: 88px;
+    left: 50%;
+    transform: translate(-50%, 10px);
+    background-color: var(--espresso-dark);
+    color: #FFFFFF;
+    padding: 12px 20px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    z-index: 200;
+    opacity: 0;
+    max-width: 90%;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+}
+
+.success-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.toast-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    flex-shrink: 0;
+}
