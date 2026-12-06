@@ -43,6 +43,14 @@ const USERS = [
 
 ];
 
+// הגדרת שני המנהלים מתוך מערך USERS (לפי id, למשל ["u1", "u4"])
+const ADMIN_USER_IDS = ["u17", "u18"];
+const ALLOWED_USER_IDS = new Set(USERS.map(u => u.id));
+
+function isAdminUser(user) {
+    return Boolean(user && ADMIN_USER_IDS.includes(user.id));
+}
+
 // =====================================================================
 // 3. חיבור ל-Firebase Realtime Database
 // =====================================================================
@@ -183,7 +191,8 @@ function loginUser(user) {
     else if (hour >= 17 && hour < 21) timeGreeting = "ערב טוב";
     else if (hour >= 21 || hour < 5) timeGreeting = "לילה טוב";
 
-    document.getElementById("greetingTitle").textContent = `${timeGreeting}, ${user.displayName}`;
+    const roleBadge = isAdminUser(user) ? " (מנהל/ת)" : "";
+    document.getElementById("greetingTitle").textContent = `${timeGreeting}, ${user.displayName}${roleBadge}`;
     renderUserAvatar();
     initRealtimeTasks();
 }
@@ -199,6 +208,7 @@ function restoreSessionIfExists() {
 document.getElementById("logoutBtn").addEventListener("click", () => {
     localStorage.removeItem("logged_user_id");
     currentUser = null;
+    allTasks = [];
     document.getElementById("dashboardScreen").classList.add("hidden");
     document.getElementById("logoutBtn").classList.add("hidden");
     document.getElementById("loginScreen").classList.remove("hidden");
@@ -238,17 +248,32 @@ function renderUserAvatar() {
     }
 }
 
+// ================= סינון משימות של המשתמשים במערך =================
+function isTaskBelongingToSystemUsers(task) {
+    if (!task || typeof task !== "object") return false;
+    if (typeof task.description !== "string" || !task.description.trim()) return false;
+
+    const hasValidAssignee = Boolean(task.assigneeId && ALLOWED_USER_IDS.has(task.assigneeId));
+    if (!hasValidAssignee) return false;
+
+    if (task.createdBy && !ALLOWED_USER_IDS.has(task.createdBy)) {
+        return false;
+    }
+
+    return true;
+}
+
 // ================= Firebase Realtime Database ומשימות =================
 function initRealtimeTasks() {
     onValue(tasksRef, (snapshot) => {
         const data = snapshot.val();
-        if (!data) {
+        if (!data || typeof data !== "object") {
             allTasks = [];
         } else {
-            allTasks = Object.entries(data).map(([id, task]) => ({
-                id,
-                ...task
-            }));
+            allTasks = Object.entries(data)
+                .map(([id, task]) => ({ id, ...task }))
+                .filter(isTaskBelongingToSystemUsers);
+
             allTasks.sort((a, b) => {
                 const timeA = typeof a.createdAt === "number" ? a.createdAt : 0;
                 const timeB = typeof b.createdAt === "number" ? b.createdAt : 0;
@@ -290,7 +315,6 @@ function getSortedTasks(list) {
         return copy;
     }
 
-    // תג"ב קרוב / באיחור קודם
     return copy.sort((a, b) => {
         const timeA = a.deadline ? new Date(a.deadline).getTime() : Number.POSITIVE_INFINITY;
         const timeB = b.deadline ? new Date(b.deadline).getTime() : Number.POSITIVE_INFINITY;
@@ -307,29 +331,59 @@ function isTaskOverdue(deadlineRaw, isArchived) {
     return targetTime < Date.now();
 }
 
-function canCurrentUserEdit(task) {
-    if (!currentUser) return false;
+function isTaskCreator(task) {
+    if (!currentUser || !task) return false;
     if (task.createdBy && task.createdBy === currentUser.id) return true;
     if (task.createdByName && task.createdByName === currentUser.displayName) return true;
     return false;
 }
 
+function isTaskAssignee(task) {
+    if (!currentUser || !task) return false;
+    return task.assigneeId === currentUser.id;
+}
+
+// הרשאת העברה לארכיון / החזרה משוטפות: מנהל, יוצר המשימה, או מי שהמשימה הוקצתה אליו
+function canCurrentUserArchiveTask(task) {
+    if (!currentUser || !task) return false;
+    if (isAdminUser(currentUser)) return true;
+    return isTaskCreator(task) || isTaskAssignee(task);
+}
+
+// הרשאת עריכה / מחיקה: מנהל תמיד יכול; משתמש רגיל רק אם הוא יצר את המשימה
+function canCurrentUserManageTask(task) {
+    if (!currentUser || !task) return false;
+    if (isAdminUser(currentUser)) return true;
+    return isTaskCreator(task);
+}
+
+// הרשאת צפייה למשתמש רגיל: רק משימות שלו (מוקצות אליו) או משימות שיצר
+function canCurrentUserViewTask(task) {
+    if (!currentUser || !task) return false;
+    if (!isTaskBelongingToSystemUsers(task)) return false;
+    if (isAdminUser(currentUser)) return true;
+    return isTaskAssignee(task) || isTaskCreator(task);
+}
+
 function getCreatorLabel(task) {
-    if (task.createdByName) return task.createdByName;
     if (task.createdBy) {
         const found = USERS.find(u => u.id === task.createdBy);
         if (found) return found.displayName;
     }
+    if (task.createdByName) return task.createdByName;
     return "לא צוין";
 }
 
 function renderTasksFeed() {
+    if (!currentUser) return;
     const container = document.getElementById("tasksContainer");
     container.innerHTML = "";
 
-    const filtered = allTasks.filter(task => {
+    const visiblePool = allTasks.filter(canCurrentUserViewTask);
+
+    const filtered = visiblePool.filter(task => {
         if (activeTab === "archive") return task.archived === true;
-        if (activeTab === "mine") return !task.archived && task.assigneeId === currentUser.id;
+        if (activeTab === "mine") return !task.archived && isTaskAssignee(task);
         return !task.archived;
     });
 
@@ -338,7 +392,7 @@ function renderTasksFeed() {
     if (sorted.length === 0) {
         const emptyMessages = {
             mine: "אין לך משימות פתוחות כרגע.",
-            active: "אין משימות שוטפות בצוות.",
+            active: isAdminUser(currentUser) ? "אין משימות שוטפות בצוות." : "אין לך משימות שוטפות או משימות שיצרת.",
             archive: "ארכיון המשימות ריק."
         };
         container.innerHTML = `<div class="empty-state">${emptyMessages[activeTab]}</div>`;
@@ -347,11 +401,12 @@ function renderTasksFeed() {
 
     sorted.forEach(task => {
         const assigneeObj = USERS.find(u => u.id === task.assigneeId);
-        const assigneeName = assigneeObj ? assigneeObj.displayName : (task.assigneeName || "צוות");
+        const assigneeName = assigneeObj ? assigneeObj.displayName : (task.assigneeName || "");
         const formattedDate = formatDeadline(task.deadline);
         const overdue = isTaskOverdue(task.deadline, task.archived);
         const creatorName = getCreatorLabel(task);
-        const isOwner = canCurrentUserEdit(task);
+        const canArchive = canCurrentUserArchiveTask(task);
+        const canManage = canCurrentUserManageTask(task);
 
         const card = document.createElement("article");
         card.className = `task-card-outer ${overdue ? "overdue" : ""}`;
@@ -371,30 +426,35 @@ function renderTasksFeed() {
                 <span class="task-creator-indicator">נוצר על ידי: ${escapeHTML(creatorName)}</span>
                 
                 <div class="task-card-actions">
-                    ${!task.archived 
+                    ${canArchive && !task.archived
                         ? `<button class="action-pill-btn complete-btn" type="button">סיום והעברה לארכיון</button>`
-                        : `<button class="action-pill-btn secondary restore-btn" type="button">החזר לשוטפות</button>`
+                        : ""
+                    }
+                    ${canArchive && task.archived
+                        ? `<button class="action-pill-btn secondary restore-btn" type="button">החזר לשוטפות</button>`
+                        : ""
                     }
                     <div class="actions-right-group">
-                        ${isOwner ? `<button class="action-pill-btn secondary edit-btn" type="button">עריכה</button>` : ""}
-                        <button class="action-pill-btn secondary delete-danger delete-btn" type="button">מחיקה</button>
+                        ${canManage ? `<button class="action-pill-btn secondary edit-btn" type="button">עריכה</button>` : ""}
+                        ${canManage ? `<button class="action-pill-btn secondary delete-danger delete-btn" type="button">מחיקה</button>` : ""}
                     </div>
                 </div>
             </div>
         `;
 
-        card.querySelector(".complete-btn")?.addEventListener("click", () => toggleArchiveTask(task.id, true));
-        card.querySelector(".restore-btn")?.addEventListener("click", () => toggleArchiveTask(task.id, false));
+        card.querySelector(".complete-btn")?.addEventListener("click", () => toggleArchiveTask(task, true));
+        card.querySelector(".restore-btn")?.addEventListener("click", () => toggleArchiveTask(task, false));
         card.querySelector(".edit-btn")?.addEventListener("click", () => openEditModal(task));
-        card.querySelector(".delete-btn").addEventListener("click", () => openDeleteConfirm(task));
+        card.querySelector(".delete-btn")?.addEventListener("click", () => openDeleteConfirm(task));
 
         container.appendChild(card);
     });
 }
 
-async function toggleArchiveTask(taskId, archiveState) {
+async function toggleArchiveTask(task, archiveState) {
+    if (!canCurrentUserArchiveTask(task)) return;
     try {
-        await update(ref(db, `unit_tasks/${taskId}`), { archived: archiveState });
+        await update(ref(db, `unit_tasks/${task.id}`), { archived: archiveState });
     } catch (e) {
         console.error("שגיאה בעדכון משימה:", e);
     }
@@ -404,6 +464,7 @@ async function toggleArchiveTask(taskId, archiveState) {
 const deleteConfirmOverlay = document.getElementById("deleteConfirmOverlay");
 
 function openDeleteConfirm(task) {
+    if (!canCurrentUserManageTask(task)) return;
     pendingDeleteTask = task;
     document.getElementById("deleteTargetName").textContent = task.description || "משימה";
     deleteConfirmOverlay.classList.remove("hidden");
@@ -421,7 +482,7 @@ deleteConfirmOverlay?.addEventListener("click", (e) => {
 });
 
 document.getElementById("confirmDeleteBtn")?.addEventListener("click", async () => {
-    if (!pendingDeleteTask) return;
+    if (!pendingDeleteTask || !canCurrentUserManageTask(pendingDeleteTask)) return;
     const taskId = pendingDeleteTask.id;
     closeDeleteConfirm();
 
@@ -452,7 +513,7 @@ function openCreateModal() {
 }
 
 function openEditModal(task) {
-    if (!canCurrentUserEdit(task)) return;
+    if (!canCurrentUserManageTask(task)) return;
 
     editingTaskId = task.id;
     const titleEl = document.getElementById("modalTitle");
@@ -510,16 +571,18 @@ taskFormEl.addEventListener("submit", async (e) => {
     const notes = document.getElementById("taskNotesInput").value.trim();
     const assigneeObj = USERS.find(u => u.id === assigneeId);
 
+    if (!desc || !assigneeObj) return;
+
     if (editingTaskId) {
         const existing = allTasks.find(t => t.id === editingTaskId);
-        if (!existing || !canCurrentUserEdit(existing)) return;
+        if (!existing || !canCurrentUserManageTask(existing)) return;
 
         try {
             await update(ref(db, `unit_tasks/${existing.id}`), {
                 description: desc,
                 deadline: deadline,
-                assigneeId: assigneeId,
-                assigneeName: assigneeObj ? assigneeObj.displayName : "",
+                assigneeId: assigneeObj.id,
+                assigneeName: assigneeObj.displayName,
                 notes: notes
             });
 
@@ -537,8 +600,8 @@ taskFormEl.addEventListener("submit", async (e) => {
         await set(newTaskRef, {
             description: desc,
             deadline: deadline,
-            assigneeId: assigneeId,
-            assigneeName: assigneeObj ? assigneeObj.displayName : "",
+            assigneeId: assigneeObj.id,
+            assigneeName: assigneeObj.displayName,
             notes: notes,
             archived: false,
             createdBy: currentUser.id,
