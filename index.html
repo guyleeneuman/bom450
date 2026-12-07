@@ -67,30 +67,65 @@
                     <input type="file" id="avatarFileInput" accept="image/*" class="hidden">
                 </div>
                 <div class="greeting-text">
-                    <h2 id="greetingTitle">בוקר טוב, גיאלי</h2>
+                    <h2 id="greetingTitle">בוקר טוב</h2>
                     <span class="sync-indicator" id="syncStatus">יאללה, להתחיל לעבור על משימות!</span>
                 </div>
             </div>
 
             <!-- לשוניות ניווט -->
-            <nav class="tabs-nav">
+            <nav class="tabs-nav" id="mainTabsNav">
                 <button class="tab-btn active" data-tab="mine">המשימות שלי</button>
-                <button class="tab-btn" data-tab="active">משימות שוטפות</button>
-                <button class="tab-btn" data-tab="archive">ארכיון משימות</button>
+                <button class="tab-btn" data-tab="active">שוטפות</button>
+                <button class="tab-btn" data-tab="gantt">גאנט עבודה</button>
+                <button class="tab-btn hidden" id="adminOverviewTabBtn" data-tab="admin">דשבורד על</button>
+                <button class="tab-btn" data-tab="archive">ארכיון</button>
             </nav>
 
-            <!-- מיון חכם -->
-            <div class="sort-bar">
-                <label for="sortSelect" class="sort-label">מיון:</label>
-                <select id="sortSelect" class="sort-select">
-                    <option value="deadline" selected>תג"ב קרוב</option>
-                    <option value="newest">נוצרו לאחרונה</option>
-                    <option value="assignee">לפי אחראי/ת (א-ת)</option>
-                </select>
+            <!-- סרגל מיון וסינון (לרשימת משימות) -->
+            <div class="sort-bar" id="listControlsBar">
+                <div class="control-group">
+                    <label for="sortSelect" class="sort-label">מיון:</label>
+                    <select id="sortSelect" class="sort-select">
+                        <option value="deadline" selected>תג"ב קרוב</option>
+                        <option value="newest">נוצרו לאחרונה</option>
+                        <option value="assignee">לפי אחראי/ת (א-ת)</option>
+                    </select>
+                </div>
+                <div class="control-group hidden" id="adminAssigneeFilterGroup">
+                    <select id="adminAssigneeFilter" class="sort-select">
+                        <option value="all">כל הצוות</option>
+                    </select>
+                </div>
             </div>
 
-            <!-- רשימת כרטיסיות המשימות -->
+            <!-- תצוגה 1: רשימת כרטיסיות המשימות -->
             <div id="tasksContainer" class="tasks-feed"></div>
+
+            <!-- תצוגה 2: גאנט עבודה (לכולם) -->
+            <div id="ganttContainer" class="gantt-wrapper hidden">
+                <div class="gantt-toolbar">
+                    <div class="gantt-nav-group">
+                        <button type="button" id="ganttPrevWeekBtn" class="pill-mini-btn" title="שבוע קודם">◀</button>
+                        <button type="button" id="ganttTodayBtn" class="pill-mini-btn">השבוע</button>
+                        <button type="button" id="ganttNextWeekBtn" class="pill-mini-btn" title="שבוע הבא">▶</button>
+                    </div>
+                    <span id="ganttRangeLabel" class="gantt-range-label"></span>
+                    <select id="ganttUserFilter" class="sort-select hidden">
+                        <option value="all">כל החיילים</option>
+                    </select>
+                </div>
+
+                <div class="gantt-legend">
+                    <span class="legend-item"><i class="dot-normal"></i>בתהליך</span>
+                    <span class="legend-item"><i class="dot-soon"></i>תג"ב ב-24 ש׳</span>
+                    <span class="legend-item"><i class="dot-overdue"></i>חריגת תג"ב</span>
+                </div>
+
+                <div class="gantt-scroll-area" id="ganttGridArea"></div>
+            </div>
+
+            <!-- תצוגה 3: דשבורד על (מנהלים בלבד) -->
+            <div id="adminDashboardContainer" class="admin-dashboard hidden"></div>
 
             <!-- כפתור הוספה צף (+) -->
             <button id="openModalBtn" type="button" class="fab-add" aria-label="הוספת משימה חדשה">
@@ -147,28 +182,26 @@
                         <textarea id="taskNotesInput" rows="3" placeholder="הערות ודגשים נוספים..."></textarea>
                     </div>
 
-                    <button type="submit" id="submitTaskBtn" class="btn-primary-dark submit-task-btn">העלאת אירוע</button>
+                    <button type="submit" id="submitTaskBtn" class="btn-primary-dark">העלאת אירוע</button>
                 </form>
             </div>
         </div>
 
-        <!-- פופ-אפ אישור לפני מחיקת משימה -->
+        <!-- פופ-אפ אישור מחיקה -->
         <div id="deleteConfirmOverlay" class="modal-overlay hidden">
             <div class="modal-card confirm-card">
-                <h3 class="confirm-title">האם אתה בטוח?</h3>
-                <p class="confirm-subtitle">המשימה תימחק לצמיתות ולא ניתן יהיה לשחזר אותה:</p>
-                <p id="deleteTargetName" class="confirm-task-preview"></p>
+                <h3>מחיקת משימה</h3>
+                <p>האם למחוק לצמיתות את "<span id="deleteTargetName"></span>"?</p>
                 <div class="confirm-actions">
-                    <button type="button" id="cancelDeleteBtn" class="confirm-btn cancel">ביטול</button>
-                    <button type="button" id="confirmDeleteBtn" class="confirm-btn danger">כן, למחוק</button>
+                    <button type="button" id="cancelDeleteBtn" class="action-pill-btn secondary">ביטול</button>
+                    <button type="button" id="confirmDeleteBtn" class="action-pill-btn delete-danger">מחיקה</button>
                 </div>
             </div>
         </div>
 
-        <!-- פופ-אפ אישור הוספה / עדכון -->
-        <div id="successToast" class="success-toast hidden" role="status" aria-live="polite">
-            <span class="toast-check">✓</span>
-            <span id="successToastText">המשימה נוספה בהצלחה</span>
+        <!-- הודעת הצלחה צפה -->
+        <div id="successToast" class="success-toast hidden">
+            <span id="successToastText">משימה חדשה הועלתה בהצלחה</span>
         </div>
 
     </div>
