@@ -104,11 +104,27 @@
             <!-- תצוגה 2: גאנט עבודה (לכולם) -->
             <div id="ganttContainer" class="gantt-wrapper hidden">
                 <div class="gantt-toolbar">
+                <div class="gantt-toolbar">
                     <div class="gantt-nav-group">
-                        <button type="button" id="ganttPrevWeekBtn" class="pill-mini-btn" title="שבוע קודם">◀</button>
+                        <button type="button" id="ganttPrevWeekBtn" class="pill-mini-btn" title="שבוע קודם" aria-label="שבוע קודם">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                                <polyline points="12 5 19 12 12 19"></polyline>
+                            </svg>
+                        </button>
                         <button type="button" id="ganttTodayBtn" class="pill-mini-btn">השבוע</button>
-                        <button type="button" id="ganttNextWeekBtn" class="pill-mini-btn" title="שבוע הבא">▶</button>
+                        <button type="button" id="ganttNextWeekBtn" class="pill-mini-btn" title="שבוע הבא" aria-label="שבוע הבא">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="19" y1="12" x2="5" y2="12"></line>
+                                <polyline points="12 19 5 12 12 5"></polyline>
+                            </svg>
+                        </button>
                     </div>
+                    <span id="ganttRangeLabel" class="gantt-range-label"></span>
+                    <select id="ganttUserFilter" class="sort-select hidden">
+                        <option value="all">כל החיילים</option>
+                    </select>
+                </div>
                     <span id="ganttRangeLabel" class="gantt-range-label"></span>
                     <select id="ganttUserFilter" class="sort-select hidden">
                         <option value="all">כל החיילים</option>
