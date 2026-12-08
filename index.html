@@ -203,6 +203,16 @@
                         <input type="text" id="taskDeadlineInput" placeholder='תג"ב ביצוע (תאריך ושעה)' onfocus="(this.type='datetime-local')" onblur="if(!this.value)this.type='text'" required>
                     </div>
 
+                    <div class="taupe-field ongoing-toggle-field">
+                        <label class="ongoing-toggle-label">
+                            <input type="checkbox" id="taskOngoingToggle">
+                            <span class="ongoing-toggle-text">
+                                <strong>משימה שוטפת (קבועה)</strong>
+                                <small>ללא תג"ב סיום וללא העברה לארכיון</small>
+                            </span>
+                        </label>
+                    </div>
+
                     <!-- שיוך לכמה משתתפים (בחירה מרובה) -->
                     <div class="taupe-field multi-assignee-field">
                         <div class="multi-assignee-header">
