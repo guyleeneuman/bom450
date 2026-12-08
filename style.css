@@ -1447,3 +1447,131 @@ body.dark-mode .mini-badge.overdue { color: #FF8A8A; }
     font-size: 0.72rem;
     color: var(--text-muted);
 }
+
+/* ================= התאמה מלאה למחשב (Desktop / Tablet) ================= */
+@media (min-width: 768px) {
+    body {
+        padding: 20px;
+    }
+
+    .mobile-shell {
+        max-width: 1120px;
+        min-height: calc(100vh - 40px);
+        border-radius: 28px;
+    }
+
+    .screen {
+        padding: 18px 36px 40px;
+    }
+
+    /* מסך התחברות מאוזן במחשב */
+    #loginScreen {
+        max-width: 480px;
+        width: 100%;
+        margin: 0 auto;
+        justify-content: center;
+    }
+
+    #mainEmblemImg {
+        width: 240px;
+    }
+
+    /* סרגל ניווט וכלים מרווח */
+    .tabs-nav {
+        gap: 24px;
+        justify-content: flex-start;
+    }
+
+    .tab-btn {
+        font-size: 1rem;
+        padding: 10px 6px;
+    }
+
+    .sort-bar {
+        gap: 14px;
+    }
+
+    /* כרטיסיות משימה ב-2 עמודות בדסקטופ */
+    .tasks-feed {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        padding-bottom: 96px;
+    }
+
+    .task-card-outer {
+        height: 100%;
+    }
+
+    .task-card-inner {
+        flex: 1;
+    }
+
+    /* דשבורד על וגרפים רחבים וברורים */
+    .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .donut-chart-wrap {
+        padding: 18px 22px;
+        gap: 28px;
+    }
+
+    .donut-svg-box {
+        width: 132px;
+        height: 132px;
+    }
+
+    .donut-svg-box svg {
+        width: 132px;
+        height: 132px;
+    }
+
+    .donut-legend {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(180px, 1fr));
+        gap: 10px 20px;
+    }
+
+    /* גאנט שבועית וחודשית רחב */
+    .gantt-wrapper {
+        padding: 20px;
+        padding-bottom: 96px;
+    }
+
+    .weekly-agenda-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .month-day-cell {
+        min-height: 64px;
+    }
+
+    /* מודאל נוח יותר במחשב */
+    .modal-card {
+        max-width: 520px;
+        padding: 24px;
+    }
+
+    .assignees-checklist {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        max-height: 180px;
+    }
+
+    /* כפתור הוספה צף בתוך המעטפת הרחבה */
+    .fab-add {
+        bottom: 28px;
+        right: max(36px, calc(50% - 524px));
+        width: 56px;
+        height: 56px;
+    }
+}
+
+@media (min-width: 1180px) {
+    .fab-add {
+        right: calc(50% - 524px);
+    }
+}
