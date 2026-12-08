@@ -81,7 +81,7 @@
                 <button class="tab-btn" data-tab="archive">ארכיון</button>
             </nav>
 
-            <!-- סרגל מיון וסינון (לרשימת משימות) -->
+            <!-- סרגל מיון, סינון וייצוא PDF -->
             <div class="sort-bar" id="listControlsBar">
                 <div class="control-group">
                     <label for="sortSelect" class="sort-label">מיון:</label>
@@ -91,29 +91,44 @@
                         <option value="assignee">לפי אחראי/ת (א-ת)</option>
                     </select>
                 </div>
+
                 <div class="control-group hidden" id="adminAssigneeFilterGroup">
                     <select id="adminAssigneeFilter" class="sort-select">
                         <option value="all">כל הצוות</option>
                     </select>
+                </div>
+
+                <div class="control-group export-pdf-group">
+                    <select id="pdfPeriodSelect" class="sort-select" aria-label="טווח לייצוא PDF">
+                        <option value="weekly" selected>PDF שבועי</option>
+                        <option value="monthly">PDF חודשי</option>
+                    </select>
+                    <button type="button" id="exportPdfBtn" class="pill-mini-btn" title="הורד משימות כ-PDF">
+                        הורד PDF
+                    </button>
                 </div>
             </div>
 
             <!-- תצוגה 1: רשימת כרטיסיות המשימות -->
             <div id="tasksContainer" class="tasks-feed"></div>
 
-            <!-- תצוגה 2: גאנט עבודה (לכולם) -->
+            <!-- תצוגה 2: גאנט ותצוגה שבועית / חודשית -->
             <div id="ganttContainer" class="gantt-wrapper hidden">
-                <div class="gantt-toolbar">
+                <div class="gantt-mode-switch">
+                    <button type="button" id="viewModeWeeklyBtn" class="mode-pill-btn active">תצוגה שבועית</button>
+                    <button type="button" id="viewModeMonthlyBtn" class="mode-pill-btn">תצוגה חודשית</button>
+                </div>
+
                 <div class="gantt-toolbar">
                     <div class="gantt-nav-group">
-                        <button type="button" id="ganttPrevWeekBtn" class="pill-mini-btn" title="שבוע קודם" aria-label="שבוע קודם">
+                        <button type="button" id="ganttPrevWeekBtn" class="pill-mini-btn" title="הקודם" aria-label="הקודם">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="5" y1="12" x2="19" y2="12"></line>
                                 <polyline points="12 5 19 12 12 19"></polyline>
                             </svg>
                         </button>
-                        <button type="button" id="ganttTodayBtn" class="pill-mini-btn">השבוע</button>
-                        <button type="button" id="ganttNextWeekBtn" class="pill-mini-btn" title="שבוע הבא" aria-label="שבוע הבא">
+                        <button type="button" id="ganttTodayBtn" class="pill-mini-btn">היום</button>
+                        <button type="button" id="ganttNextWeekBtn" class="pill-mini-btn" title="הבא" aria-label="הבא">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                                 <line x1="19" y1="12" x2="5" y2="12"></line>
                                 <polyline points="12 19 5 12 12 5"></polyline>
@@ -125,19 +140,23 @@
                         <option value="all">כל החיילים</option>
                     </select>
                 </div>
-                    <span id="ganttRangeLabel" class="gantt-range-label"></span>
-                    <select id="ganttUserFilter" class="sort-select hidden">
-                        <option value="all">כל החיילים</option>
-                    </select>
+
+                <div class="gantt-toolbar gantt-subbar">
+                    <label class="gantt-toggle-completed">
+                        <input type="checkbox" id="ganttShowCompletedToggle" checked>
+                        <span>הצג משימות שבוצעו</span>
+                    </label>
+                    <button type="button" id="ganttExportPdfBtn" class="pill-mini-btn">ייצוא PDF</button>
                 </div>
 
                 <div class="gantt-legend">
                     <span class="legend-item"><i class="dot-normal"></i>בתהליך</span>
                     <span class="legend-item"><i class="dot-soon"></i>תג"ב ב-24 ש׳</span>
                     <span class="legend-item"><i class="dot-overdue"></i>חריגת תג"ב</span>
+                    <span class="legend-item"><i class="dot-done"></i>בוצע</span>
                 </div>
 
-                <div class="gantt-scroll-area" id="ganttGridArea"></div>
+                <div id="ganttGridArea" class="gantt-content-area"></div>
             </div>
 
             <!-- תצוגה 3: דשבורד על (מנהלים בלבד) -->
@@ -184,14 +203,23 @@
                         <input type="text" id="taskDeadlineInput" placeholder='תג"ב ביצוע (תאריך ושעה)' onfocus="(this.type='datetime-local')" onblur="if(!this.value)this.type='text'" required>
                     </div>
 
-                    <div class="taupe-field">
-                        <span class="field-icon">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
-                        </span>
-                        <select id="taskAssigneeSelect" required></select>
+                    <!-- שיוך לכמה משתתפים (בחירה מרובה) -->
+                    <div class="taupe-field multi-assignee-field">
+                        <div class="multi-assignee-header">
+                            <span class="field-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </span>
+                            <span class="multi-assignee-title">שיוך משתתפים (ניתן לבחור כמה)</span>
+                            <button type="button" id="clearAssigneesBtn" class="mini-clear-btn">נקה הכל</button>
+                        </div>
+                        <input type="text" id="assigneeSearchInput" class="assignee-search-input" placeholder="חיפוש משתתף/ת...">
+                        <div id="taskAssigneesChecklist" class="assignees-checklist"></div>
+                        <div id="selectedAssigneesPreview" class="selected-assignees-chips"></div>
                     </div>
 
                     <div class="taupe-field textarea-field">
